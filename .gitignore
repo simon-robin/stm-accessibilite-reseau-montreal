@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+gtfs_stm/
+stm_sig/
+gtfs_shapes_new/
+*.zip

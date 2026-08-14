@@ -1,0 +1,197 @@
+<div class="wrap">
+
+<p class="eyebrow">Analyse de données ouvertes · Réseau STM</p>
+<h1>Ce que le réseau montréalais<br>ne dit pas de lui-même</h1>
+<p class="lede">
+  Les données ouvertes de la STM décrivent 8&nbsp;629 arrêts et 210 tracés avec une précision remarquable.
+  Elles portent aussi deux attributs rarement exploités&nbsp;: l'accessibilité en fauteuil roulant et la présence d'un abribus.
+  En les croisant avec la géographie du réseau, deux fractures apparaissent — l'une entre les modes de transport,
+  l'autre entre les quartiers.
+</p>
+<p class="byline">
+  Source&nbsp;: données ouvertes SIG de la Société de transport de Montréal · Reprojection NAD83&nbsp;MTM8 → WGS84 · Analyse&nbsp;: Python (pyshp, pyproj)
+</p>
+
+<!-- ============ KPI ============ -->
+<section>
+  <h2>Vue d'ensemble</h2>
+  <div class="hero">
+    <p class="hero-fig" style="color:var(--acc)">90,8&nbsp;%</p>
+    <p class="hero-lbl">des arrêts du réseau sont accessibles en fauteuil roulant. Un chiffre solide — qui masque un écart de 51 points entre le bus et le métro.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi">
+      <p class="kpi-v">8&nbsp;629</p>
+      <p class="kpi-l">arrêts cartographiés</p>
+    </div>
+    <div class="kpi">
+      <p class="kpi-v">33,5&nbsp;%</p>
+      <p class="kpi-l">disposent d'un abribus</p>
+    </div>
+    <div class="kpi">
+      <p class="kpi-v" style="color:var(--nacc)">677</p>
+      <p class="kpi-l">arrêts sans accessibilité <em>ni</em> abri</p>
+    </div>
+    <div class="kpi">
+      <p class="kpi-v">210</p>
+      <p class="kpi-l">lignes tracées géographiquement</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAP ============ -->
+<section>
+  <h2>Le réseau</h2>
+  <p class="h2sub">8&nbsp;629 arrêts, quatre lectures</p>
+  <p class="body">
+    Chaque point est un arrêt réel, positionné à partir des coordonnées SIG de la STM.
+    Les tracés en arrière-plan sont les 211 lignes du réseau, dans leurs couleurs officielles.
+    L'onglet <strong>Horaire</strong> montre l'intensité réelle du service arrêt par arrêt,
+    heure par heure, un mardi de service normal. Survolez un arrêt pour son détail.
+  </p>
+
+  <div class="mapcard">
+    <div class="maptop">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-view="acces">Accessibilité</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="abri">Abribus</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="hub">Correspondances</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="horaire">Horaire</button>
+      </div>
+      <div class="modetoggle" role="group" aria-label="Filtrer par mode" id="modetoggle">
+        <button data-mode="all"   aria-pressed="true">Tout</button>
+        <button data-mode="bus"   aria-pressed="false">Bus</button>
+        <button data-mode="metro" aria-pressed="false">Métro</button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="hourbar" id="hourbar" hidden>
+      <button class="hourplay" id="hourplay" type="button" aria-label="Lecture automatique">▶</button>
+      <input type="range" id="hourslider" min="0" max="23" step="1" value="7">
+      <span class="hourlabel" id="hourlabel">7 h</span>
+    </div>
+    <div class="canvas-holder">
+      <canvas id="map" width="1900" height="1620" role="img"
+        aria-label="Carte du réseau STM : 8 629 arrêts colorés selon la vue sélectionnée, sur fond des 210 tracés de lignes."></canvas>
+      <div class="tip" id="tip"></div>
+    </div>
+    <p class="maphint" id="maphint">Survolez la carte pour explorer les arrêts</p>
+  </div>
+</section>
+
+<!-- ============ METRO vs BUS ============ -->
+<section>
+  <h2>La fracture</h2>
+  <p class="h2sub">Le métro est deux fois moins accessible que le bus</p>
+  <p class="body">
+    C'est le résultat le plus contre-intuitif de l'analyse. Le bus — souvent perçu comme le parent pauvre du réseau —
+    affiche <strong>92,6&nbsp;% d'arrêts accessibles</strong>. Le métro, colonne vertébrale du transport montréalais,
+    plafonne à <strong>41,4&nbsp;%</strong>. Pour une personne en fauteuil roulant, le mode le plus rapide et le plus
+    structurant de la ville est aussi le plus fermé.
+  </p>
+
+  <div class="chartcard">
+    <p class="ctitle">Part des arrêts accessibles en fauteuil roulant</p>
+    <p class="csub">Par mode, puis par ligne de métro · Les lignes de bus n'ayant pas atteint 10 arrêts sont exclues</p>
+    <div class="bars" id="bars-mode"></div>
+    <details>
+      <summary>Voir les données</summary>
+      <table>
+        <thead><tr><th>Mode / ligne</th><th class="num">Accessibles</th><th class="num">Total</th><th class="num">Part</th></tr></thead>
+        <tbody id="tbl-mode"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CROSS ============ -->
+<section>
+  <h2>Double peine</h2>
+  <p class="h2sub">677 arrêts cumulent les deux manques</p>
+  <p class="body">
+    Accessibilité et abribus ne se recoupent pas. Un tiers seulement des arrêts offre les deux.
+    À l'autre extrémité, <strong>677 arrêts</strong> — 7,8&nbsp;% du réseau — n'offrent ni l'un ni l'autre&nbsp;:
+    ni accès en fauteuil, ni protection contre l'hiver montréalais.
+  </p>
+
+  <div class="chartcard">
+    <p class="ctitle">Croisement accessibilité × abribus</p>
+    <p class="csub">Répartition des 8&nbsp;629 arrêts</p>
+    <div class="stack" id="stack"></div>
+    <div class="stlegend" id="stack-legend"></div>
+  </div>
+</section>
+
+<!-- ============ GEO ============ -->
+<section>
+  <h2>Fracture géographique</h2>
+  <p class="h2sub">L'Ouest de l'île décroche de 16 points</p>
+  <p class="body">
+    Le déficit d'accessibilité n'est pas réparti au hasard sur le territoire. En découpant l'île en cinq bandes
+    d'ouest en est à effectif égal, une seule décroche nettement&nbsp;: l'extrême ouest, à <strong>79,3&nbsp;%</strong>,
+    quand les quatre autres se tiennent entre 90,7&nbsp;% et 95,7&nbsp;%. En isolant l'Ouest-de-l'Île au sens strict,
+    l'écart avec le reste du territoire atteint <strong>16 points</strong>.
+  </p>
+
+  <div class="chartcard">
+    <p class="ctitle">Part d'arrêts accessibles, d'ouest en est</p>
+    <p class="csub">Cinq bandes longitudinales à effectif égal · environ 1&nbsp;726 arrêts chacune</p>
+    <div class="bars wide" id="bars-geo"></div>
+    <details>
+      <summary>Voir les données</summary>
+      <table>
+        <thead><tr><th>Zone</th><th class="num">Arrêts</th><th class="num">Accessibles</th><th class="num">Abribus</th></tr></thead>
+        <tbody id="tbl-geo"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<!-- ============ WORST LINES ============ -->
+<section>
+  <h2>Où ça coince</h2>
+  <p class="h2sub">Les lignes de bus les moins accessibles</p>
+  <p class="body">
+    Parmi les lignes de bus desservant au moins 20 arrêts, une douzaine descend sous les 70&nbsp;% d'accessibilité —
+    loin de la moyenne du réseau. Ce sont des candidats naturels pour un plan de mise à niveau priorisé.
+  </p>
+
+  <div class="chartcard">
+    <p class="ctitle">Part d'arrêts accessibles, par ligne de bus</p>
+    <p class="csub">12 lignes les plus basses · minimum 20 arrêts · moyenne du réseau bus&nbsp;: 92,6&nbsp;%</p>
+    <div class="bars" id="bars-worst"></div>
+  </div>
+</section>
+
+<!-- ============ CONCLUSION ============ -->
+<section>
+  <h2>Ce que la donnée statique ne voit pas</h2>
+  <p class="h2sub">L'angle mort</p>
+
+  <div class="callout">
+    <p>
+      Cette analyse repose entièrement sur de la donnée <strong>déclarative et statique</strong>.
+      Elle sait qu'un arrêt est marqué accessible. Elle ne sait pas si la rampe fonctionne ce matin,
+      si l'ascenseur de la station est en panne depuis trois jours, si le trottoir est déneigé,
+      ou si le bus qui arrive est déjà trop plein pour embarquer un fauteuil.
+    </p>
+    <p>
+      Un arrêt « accessible » dans la base peut être totalement impraticable un mardi de février à 8&nbsp;h.
+      <strong>L'écart entre l'accessibilité théorique et l'accessibilité vécue est invisible dans ces fichiers</strong> —
+      et c'est précisément là que se joue l'expérience réelle des passagers.
+    </p>
+    <p>
+      Combler cet écart demande une couche de données que les fichiers d'horaires ne produiront jamais&nbsp;:
+      la remontée continue, à l'échelle, de ce que les usagers observent sur le terrain.
+      C'est la différence entre décrire un réseau et le comprendre.
+    </p>
+  </div>
+</section>
+
+<div class="foot">
+  <p><strong style="color:var(--ink-2)">Méthode</strong> — Lecture des shapefiles SIG (pyshp), reprojection NAD83 MTM zone 8 → WGS84 (pyproj), agrégation par arrêt et par ligne, simplification géométrique des tracés par échantillonnage régulier pour le rendu.</p>
+  <p><strong style="color:var(--ink-2)">Limites</strong> — Les attributs d'accessibilité et d'abribus sont déclaratifs et reflètent l'état de la base à sa date de publication. Les entrées de station secondaires (loc_type&nbsp;2) sont exclues. La ligne Jaune du métro, avec moins de 10&nbsp;arrêts, est écartée des comparaisons par ligne.</p>
+  <p><strong style="color:var(--ink-2)">Données</strong> — Données ouvertes de la Société de transport de Montréal, sous leurs conditions d'utilisation.</p>
+</div>
+
+</div>

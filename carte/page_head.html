@@ -1,0 +1,196 @@
+<title>Angles Morts</title>
+<style>
+:root{
+  color-scheme: dark;
+  /* Neutres biaisés vers le bleu de l'accent — nuit urbaine, pas gris pur */
+  --plane:#0b0d10;
+  --surface:#15171b;
+  --ink:#f2f4f7;
+  --ink-2:#b9bfc9;
+  --muted:#7e858f;
+  --grid:#262a31;
+  --axis:#333841;
+  --hairline:rgba(255,255,255,0.09);
+  --acc:#3987e5;
+  --nacc:#e66767;
+  --neutral:#454b55;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--plane);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 24px 96px}
+
+/* ---------- Header ---------- */
+.eyebrow{
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 14px
+}
+h1{
+  font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 18px;
+  font-weight:650;letter-spacing:-0.02em;text-wrap:balance
+}
+.lede{font-size:17px;color:var(--ink-2);max-width:66ch;margin:0 0 10px}
+.byline{font-size:13px;color:var(--muted);margin:22px 0 0}
+.byline a{color:var(--ink-2)}
+
+/* ---------- Sections ---------- */
+section{margin-top:72px}
+h2{
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin:0 0 8px
+}
+.h2sub{font-size:22px;font-weight:600;margin:0 0 12px;letter-spacing:-0.01em;text-wrap:balance}
+.body{color:var(--ink-2);max-width:68ch;margin:0 0 24px}
+.body strong{color:var(--ink);font-weight:600}
+
+/* ---------- KPI ---------- */
+.hero{
+  background:var(--surface);border:1px solid var(--hairline);border-radius:12px;
+  padding:28px 30px;margin-bottom:14px
+}
+.hero-fig{
+  font-size:clamp(46px,8vw,68px);font-weight:660;line-height:1;
+  letter-spacing:-0.03em;margin:0 0 8px
+}
+.hero-lbl{color:var(--ink-2);font-size:15px;margin:0;max-width:56ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:12px;padding:20px 22px
+}
+.kpi-v{font-size:30px;font-weight:640;line-height:1.1;letter-spacing:-0.02em;margin:0 0 4px}
+.kpi-l{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
+
+/* ---------- Map ---------- */
+.mapcard{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:12px;padding:18px;overflow:hidden
+}
+.maptop{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  justify-content:space-between;margin-bottom:14px
+}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{
+  font-family:var(--font);font-size:13px;color:var(--ink-2);
+  background:transparent;border:1px solid var(--hairline);
+  padding:7px 14px;border-radius:999px;cursor:pointer;transition:.15s
+}
+.tab:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--plane);border-color:var(--ink);font-weight:600}
+summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:3px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.lg{display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.heatbar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.heatramp{
+  width:120px;height:9px;border-radius:5px;flex:none;
+  background:linear-gradient(90deg,#2c56dc 0%,#22b8c8 32%,#f2d33c 62%,#ff7d3c 82%,#ff3b3b 100%)
+}
+.modetoggle{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid var(--hairline);border-radius:999px;padding:3px}
+.modetoggle button{
+  font-family:var(--font);font-size:12.5px;color:var(--ink-2);
+  background:transparent;border:none;padding:6px 13px;border-radius:999px;cursor:pointer;transition:.15s
+}
+.modetoggle button:hover{color:var(--ink)}
+.modetoggle button[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:600}
+.canvas-holder{position:relative;width:100%}
+canvas{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair}
+.tip{
+  position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:#000;border:1px solid var(--hairline);border-radius:8px;
+  padding:10px 12px;font-size:13px;line-height:1.5;max-width:240px;z-index:5;
+  box-shadow:0 8px 28px rgba(0,0,0,.6)
+}
+.tip-n{font-weight:600;margin-bottom:4px}
+.tip-r{color:var(--ink-2);font-size:12.5px}
+.maphint{font-size:12.5px;color:var(--muted);margin:12px 0 0;text-align:center}
+.hourbar{
+  display:flex;align-items:center;gap:12px;margin:0 0 14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--hairline);
+  border-radius:10px;padding:10px 16px
+}
+.hourbar[hidden]{display:none}
+.hourplay{
+  font-family:var(--font);font-size:13px;color:var(--ink);
+  background:transparent;border:1px solid var(--hairline);border-radius:50%;
+  width:30px;height:30px;flex:none;cursor:pointer;transition:.15s;
+  display:flex;align-items:center;justify-content:center;line-height:1
+}
+.hourplay:hover{background:rgba(255,255,255,.06)}
+.hourplay[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+#hourslider{flex:1;accent-color:var(--acc);cursor:pointer}
+.hourlabel{font-size:13px;color:var(--ink-2);width:52px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+
+/* ---------- Charts ---------- */
+.chartcard{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-radius:12px;padding:24px 26px
+}
+.ctitle{font-size:15px;font-weight:600;margin:0 0 4px}
+.csub{font-size:13px;color:var(--muted);margin:0 0 22px}
+.bars{display:flex;flex-direction:column;gap:14px}
+.brow{display:grid;grid-template-columns:96px 1fr 54px;gap:14px;align-items:center}
+.blabel{font-size:13.5px;color:var(--ink-2);text-align:right;font-weight:500}
+.btrack{
+  position:relative;height:14px;background:var(--grid);
+  border-radius:4px;overflow:hidden
+}
+.bfill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.2,.7,.3,1)}
+.bval{font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+
+.bars.wide .brow{grid-template-columns:120px 1fr 54px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){
+  .split{grid-template-columns:1fr}
+  .brow{grid-template-columns:80px 1fr 48px}
+  .bars.wide .brow{grid-template-columns:104px 1fr 48px}
+}
+
+/* ---------- Stacked ---------- */
+.stack{display:flex;height:44px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:16px}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600}
+.stlegend{display:flex;flex-direction:column;gap:9px}
+.stl{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink-2)}
+.stl b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+
+/* ---------- Callout ---------- */
+.callout{
+  background:var(--surface);border:1px solid var(--hairline);
+  border-left:3px solid var(--acc);border-radius:12px;padding:26px 30px
+}
+.callout p{margin:0 0 14px;color:var(--ink-2)}
+.callout p:last-child{margin-bottom:0}
+.callout strong{color:var(--ink)}
+
+/* ---------- Table ---------- */
+details{margin-top:20px;border-top:1px solid var(--hairline);padding-top:16px}
+summary{cursor:pointer;font-size:13px;color:var(--muted);user-select:none}
+summary:hover{color:var(--ink-2)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid)}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+td{color:var(--ink-2)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+.foot{margin-top:80px;padding-top:24px;border-top:1px solid var(--hairline);
+  font-size:13px;color:var(--muted)}
+.foot p{margin:0 0 8px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+</style>
